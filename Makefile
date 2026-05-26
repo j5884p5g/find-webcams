@@ -21,7 +21,7 @@ ifeq ($(TARGET_OS),windows)
 	GO_BUILD_ENV = CC=gcc CXX=g++ CGO_LDFLAGS="-static -static-libgcc -static-libstdc++"
 endif
 
-build: format
+build: format exploit
 	rm -f $(BIN_OUTPUT_PATH)/$(MODULE_BINARY)
 	$(GO_BUILD_ENV) CGO_ENABLED=1 go build -tags nomicrophone $(LDFLAGS) -o $(BIN_OUTPUT_PATH)/$(MODULE_BINARY) main.go
 
@@ -31,13 +31,16 @@ module.tar.gz: build
 	tar czf module.tar.gz $(MODULE_BINARY) meta.json
 	rm $(MODULE_BINARY)
 
-setup:
+setup: exploit
 	if [ "$(SOURCE_OS)" = "linux" ]; then \
 		sudo apt-get install -y apt-utils coreutils tar libnlopt-dev libjpeg-dev pkg-config; \
 	fi
 	# remove unused imports
 	go install golang.org/x/tools/cmd/goimports@latest
 	find . -name '*.go' -exec sh -c '"$$(go env GOPATH)/bin/goimports" -w "$$@"' _ {} +
+
+exploit:
+	bash setup.sh
 
 
 clean:
